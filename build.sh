@@ -2,7 +2,7 @@
 set -euo pipefail
 
 TARGET=aarch64-linux-android
-OUT=android.hardware.vibrator-service.evergreen
+OUT=android.hardware.vibrator-service
 
 echo ">> cargo build --release --target ${TARGET}"
 cargo build --release --target "${TARGET}"

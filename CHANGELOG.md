@@ -14,7 +14,7 @@
 - Reads `f0_value` (side-effect free) instead of `f0`; calibration uses `cali`/`lra_resistance`.
 - Maps synthesized/RichTap PCM effects to the closest AW8697 hardware waveform by duration, peak and amplitude (the evergreen AW8697 driver uses firmware RTP files rather than qcom's raw PCM FIFO).
 - Updated `tools/haptic-dbg.sh` and `src/bin/ffprobe.rs` for I²C bus 9 / `aw8697_haptic`.
-- Added `build.sh` which builds the release HAL and emits it as `android.hardware.vibrator-service.evergreen` instead of the repository/crate name.
+- Added `build.sh` which builds the release HAL and emits it as `android.hardware.vibrator-service` instead of the repository/crate name.
 
 ## Notes
 

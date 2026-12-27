@@ -200,7 +200,7 @@ cargo build --release --target aarch64-linux-android
 Build with `./build.sh` (or the cargo command above). Outputs:
 
 ```
-./android.hardware.vibrator-service.evergreen   # HAL binary (build.sh)
+./android.hardware.vibrator-service               # HAL binary (build.sh)
 target/aarch64-linux-android/release/ffprobe    # optional diagnostics helper
 ```
 
