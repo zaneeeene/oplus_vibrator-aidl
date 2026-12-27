@@ -1,13 +1,10 @@
 # oplus_vibrator-aidl
 
-Rust AIDL vibrator HAL for the POCO M4 Pro 5G (`evergreen` / `evergo`, MediaTek
-MT6833) using the `aw8697_haptic` / AW8697 sysfs driver on I2C 9-005a.
+> POCO M4 Pro 5G (`evergreen` / `evergo`) adaptation — see [CHANGELOG.md](CHANGELOG.md) for changes and credits.
+
+Rust AIDL vibrator HAL for Qualcomm devices using the `awinic_haptic` driver.
 It implements Android's `android.hardware.vibrator.IVibrator` HAL and exposes an
 OPlus/ColorOS vibrator extension on the same binder.
-
-> This branch replaces the upstream Qualcomm `qcom-hv-haptics` backend with an
-> AW8697 sysfs backend matching the evergreen kernel (`drivers/misc/aw8697_haptic`).
-> See the "POCO M4 Pro 5G" section below for paths, permissions and limitations.
 
 The main service is registered as:
 
@@ -90,7 +87,6 @@ Environment variables:
 | `VIBRATOR_SERVICE_NAME` | `android.hardware.vibrator.IVibrator/default` | Primary IVibrator instance |
 | `HOSHIVK_RING_PATTERN` | `60,50,60,50,60,220` | External-control pulse/gap pattern in ms |
 | `HOSHIVK_RING_AMP` | `1.6` | External-control amplitude, clamped to `0.0`-`2.0` |
-| `VIBRATOR_SYSFS` | auto-detected | Override AW8697 sysfs directory (default `/sys/bus/i2c/devices/9-005a`) |
 
 ### OPlus extension
 
@@ -107,21 +103,19 @@ Environment variables:
 - Provides compatibility stubs for calibration, gun controls, touch style,
   haptic-audio data, and power-on switch calls.
 
-### Motor backend (POCO M4 Pro 5G / evergreen)
+### Motor backend
 
-- Uses the AW8697 haptic driver on I2C bus 9 at address `0x5a`:
-  `/sys/bus/i2c/devices/9-005a/` (also probes the driver symlink and scans I2C).
-- Requires the `activate`, `activate_mode`, `effect_id`, `duration`, `index`,
-  `gain` and `f0_value` sysfs nodes.
-- `play_constant()` uses `activate_mode=1` (CONT) with the requested duration.
-- `play_ram()` uses `activate_mode=0` and DT waveforms `wf_0..wf_5`
-  (0 CLICK, 1 DOUBLE CLICK, 2 TICK, 3 THUD, 4 POP, 5 HEAVY CLICK).
-- `play_pcm_cancellable()` maps synthesized/loaded 24 kHz PCM onto the closest
-  AW8697 waveform by duration, peak and amplitude; long effects use CONT mode.
-- `set_hw_gain()` maps amplitude `0.0..1.0` onto the driver's `0x1e..0x80`
-  gain range. `f0` is read from `f0_value` (reading `f0` would recalibrate).
-- The motor is optional: if the sysfs directory is missing the service stays up
-  and vibration calls become no-ops. `VIBRATOR_SYSFS` can override the path.
+- Detects `awinic_haptic` through `/sys/bus/i2c/devices/2-*`.
+- Requires the `gain`, `duration`, `activate`, `activate_mode`, `effect_id`,
+  and `vmax` sysfs nodes.
+- Enables `auto_boost` at startup.
+- Disables `ram_vbat_comp` at startup and retries after playback starts.
+- Routes effects to light, normal, or heavy motor waveforms based on the effect
+  base value.
+- Supports tap playback, continuous playback, live amplitude updates, and stop.
+- Writes the motor off when the `Motor` object is dropped.
+- Keeps running when the motor is unavailable and reports the failure through
+  Android logging.
 
 ### Logging and diagnostics
 
@@ -216,8 +210,7 @@ is generated at version 2. Both use synchronous binder methods.
 ## Deployment notes
 
 - The service is a 64-bit Android executable for Android 28 or newer.
-- It needs read/write access to the AW8697 I2C sysfs directory
-  (`/sys/bus/i2c/devices/9-005a/`), normally owned by `system` with mode `0660`.
+- It needs read/write access to the `awinic_haptic` I2C sysfs directory.
 - It needs permission to register binder services.
 - SELinux policy must allow both the sysfs access and binder registration.
 - No init service definition or vendor makefile is included.
@@ -226,11 +219,9 @@ is generated at version 2. Both use synchronous binder methods.
 
 ## Compatibility
 
-This branch targets the POCO M4 Pro 5G / Redmi Note 11T 5G / Redmi Note 11S 5G
-MT6833 family (`evergreen`, `evergo`, `everpal`, `opal`) whose kernel enables
-`CONFIG_AW8697_HAPTIC=y` and binds `aw8697_haptic@5a` on `&i2c9`. Other AW8697
-boards work if their sysfs path differs via `VIBRATOR_SYSFS`; AW869x or
-Qualcomm `qcom-hv-haptics` kernels need a different motor backend.
+The motor backend expects the `awinic_haptic` driver on I2C bus 2 with the sysfs
+interface used by the target kernel. Different drivers or node layouts require
+changes in `src/motor.rs`.
 
 The AIDL interfaces are VINTF-stable. The OPlus extension is vendor-specific and
 does not replace the framework's normal `IVibrator/default` service.
