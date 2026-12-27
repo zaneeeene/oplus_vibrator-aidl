@@ -197,11 +197,11 @@ CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=/opt/android-ndk/toolchains/llvm/prebu
 cargo build --release --target aarch64-linux-android
 ```
 
-Outputs:
+Build with `./build.sh` (or the cargo command above). Outputs:
 
 ```
-target/aarch64-linux-android/release/vibrator-service
-target/aarch64-linux-android/release/ffprobe
+./android.hardware.vibrator-service.evergreen   # HAL binary (build.sh)
+target/aarch64-linux-android/release/ffprobe    # optional diagnostics helper
 ```
 
 The AIDL binding for `IVibrator` is generated at version 3. The OPlus extension
