@@ -15,6 +15,8 @@
 - Maps synthesized/RichTap PCM effects to the closest AW8697 hardware waveform by duration, peak and amplitude (the evergreen AW8697 driver uses firmware RTP files rather than qcom's raw PCM FIFO).
 - Updated `tools/haptic-dbg.sh` and `src/bin/ffprobe.rs` for I²C bus 9 / `aw8697_haptic`.
 - Added `build.sh` which builds the release HAL and emits it as `android.hardware.vibrator-service` instead of the repository/crate name.
+- Vibrator HAL release files/install paths are targeted at the `/odm` partition (`/odm/bin/hw`, `/odm/etc/init`, `/odm/etc/vintf/manifest`, `/(odm|vendor/odm)/` file contexts).
+- SELinux rules/release notes are documented for vendor sepolicy 31.0 (vndk 31 / Android 12 vendor); source `.te` rules are version-agnostic.
 
 ## Notes
 

@@ -210,11 +210,12 @@ is generated at version 2. Both use synchronous binder methods.
 ## Deployment notes
 
 - The service is a 64-bit Android executable for Android 28 or newer.
-- It needs read/write access to the `awinic_haptic` I2C sysfs directory.
+- It is intended to be installed under `/odm/bin/hw/android.hardware.vibrator-service` with its init rc in `/odm/etc/init/` and VINTF fragment in `/odm/etc/vintf/manifest/`.
+- It needs read/write access to the AW8697 I2C sysfs directory (`/sys/bus/i2c/devices/9-005a/`).
 - It needs permission to register binder services.
 - SELinux policy must allow both the sysfs access and binder registration.
 - No init service definition or vendor makefile is included.
-- Start the binary from the vendor init configuration used by the target ROM.
+- Start the binary from the ODM init configuration used by the target ROM.
 - The service keeps running without a motor, but vibration calls become no-ops.
 
 ## Compatibility
