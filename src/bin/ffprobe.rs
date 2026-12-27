@@ -40,7 +40,7 @@ fn main() {
                 "/sys/class/input/event{}/device/device/name",
                 idx
             )) {
-                if s.trim() == "awinic_haptic" {
+                if matches!(s.trim(), "awinic_haptic" | "aw8697_haptic") {
                     opened = Some(f);
                     println!("device: {}", p);
                     break;

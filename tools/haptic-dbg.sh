@@ -7,11 +7,17 @@ log() { echo "[$TAG] $*"; }
 err() { echo "[$TAG] ERROR: $*" >&2; exit 1; }
 
 find_haptic() {
-    for dev in /sys/bus/i2c/devices/2-00*/; do
+    # POCO M4 Pro 5G (evergreen/evergo): AW8697 on I2C bus 9, address 0x5a.
+    for dev in /sys/bus/i2c/devices/9-005a/ /sys/bus/i2c/drivers/aw8697_haptic/9-005a/ /sys/bus/i2c/devices/2-005a/; do
+        [ -f "${dev}activate" ] || continue
+        echo "${dev%/}"
+        return 0
+    done
+    for dev in /sys/bus/i2c/devices/*-00*/ /sys/bus/i2c/devices/*-005a/; do
         [ -f "$dev/name" ] || continue
         name=$(cat "$dev/name" 2>/dev/null)
-        if echo "$name" | grep -qi "awinic_haptic"; then
-            echo "$dev"
+        if echo "$name" | grep -qiE "aw8697|awinic|aw869x"; then
+            echo "${dev%/}"
             return 0
         fi
     done
@@ -43,11 +49,11 @@ r() {
 
 cmd_scan() {
     log "Scanning I2C bus for awinic_haptic..."
-    for dev in /sys/bus/i2c/devices/2-00*/; do
+    for dev in /sys/bus/i2c/devices/*-00*/; do
         [ -f "$dev/name" ] || continue
         name=$(cat "$dev/name" 2>/dev/null)
         log "  $dev -> name=$name"
-        if echo "$name" | grep -qi "awinic_haptic"; then
+        if echo "$name" | grep -qiE "aw8697|awinic|aw869x"; then
             log "  ^^^ MATCH FOUND"
         fi
     done
